@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>ACHOO PGx · Tacrolimus & CYP3A5</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #0f172a 0, #020617 55%);
+      color: #e5e7eb;
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .shell { 
+  box-sizing: border-box;      /* makes max-height include padding */
+  max-height: 92vh;
+  overflow-y: auto;
+  width: 100%;
+  max-width: 880px;
+  background: rgba(15,23,42,0.95);
+  border-radius: 1.5rem;
+  padding: 2rem 2rem 2.75rem; /* extra bottom space */
+  border: 1px solid rgba(148,163,184,0.3);
+  box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+}
+
+
+    .tagline {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .tagline-pill {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 16px #22c55e;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+    }
+
+    .subtitle {
+      margin: 0.35rem 0 1.25rem;
+      color: #9ca3af;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 800px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: rgba(15,23,42,0.9);
+      padding: 1.25rem;
+      border-radius: 1rem;
+      border: 1px solid rgba(148,163,184,0.4);
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-size: 0.85rem;
+      color: #cbd5f5;
+    }
+
+    select {
+      width: 100%;
+      padding: 0.6rem;
+      border-radius: 0.7rem;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.7);
+      color: #e5e7eb;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      border: 1px solid rgba(148,163,184,0.6);
+    }
+
+    .pill-crit {
+      border-color: #facc15;
+      color: #facc15;
+    }
+
+    .phenotype-badge {
+      margin-top: 0.8rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      display: inline-block;
+      font-size: 0.78rem;
+      border: 1px solid;
+    }
+
+    .phenotype-red {
+      background: rgba(248,113,113,0.20);
+      border-color: #f87171;
+      color: #fecaca;
+    }
+
+    .phenotype-yellow {
+      background: rgba(234,179,8,0.20);
+      border-color: #eab308;
+      color: #fef3c7;
+    }
+
+    .phenotype-green {
+      background: rgba(34,197,94,0.20);
+      border-color: #22c55e;
+      color: #bbf7d0;
+    }
+
+    button {
+      margin-top: 1rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #22c55e, #38bdf8);
+      color: #020617;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(34,197,94,0.45);
+    }
+
+    button:disabled {
+      opacity: 0.7;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .status-line {
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .status-ok  { color: #4ade80; }
+    .status-bad { color: #f97373; }
+
+    .footer-note {
+      margin-top: 1rem;
+      font-size: 0.78rem;
+      color: #9ca3af;
+      line-height: 1.35rem;
+    }
+
+    .footer-note strong {
+      color: #e5e7eb;
+    }
+
+    pre {
+      margin-top: 0.75rem;
+      background: rgba(15,23,42,0.9);
+      padding: 0.75rem;
+      border-radius: 0.8rem;
+      border: 1px solid rgba(51,65,85,0.9);
+      max-height: 250px;
+      overflow-y: auto;
+      overflow-x: auto;
+      font-size: 0.75rem;
+      max-width: 100%;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* -------------------------- */
+    /* ACHOO CDS card + payload   */
+    /* -------------------------- */
+
+    .cds-card {
+      margin-top: 1.0rem;
+      margin-bottom: 0.5rem;
+      padding: 1rem;
+      background: rgba(30,41,59,0.9);
+      border: 1px solid rgba(148,163,184,0.4);
+      border-radius: 0.9rem;
+    }
+
+    .cds-alert {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #fbbf24;
+      margin-bottom: 0.75rem;
+    }
+
+    .cds-field {
+      font-size: 0.78rem;
+      margin: 0.3rem 0;
+    }
+
+    .cds-field a {
+      color: #38bdf8;
+      text-decoration: underline;
+    }
+
+    .payload-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .payload-header h3 {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .payload-toggle {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    button.tab-btn {
+      margin-top: 0;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.72rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      background: transparent;
+      color: #9ca3af;
+      box-shadow: none;
+    }
+
+    button.tab-btn.active {
+      background: rgba(56,189,248,0.18);
+      color: #e5e7eb;
+      border-color: #38bdf8;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="shell">
+
+    <div class="tagline">
+      <span class="tagline-pill"></span>
+      ACHOO PGx · Live CPIC
+    </div>
+
+    <h1>Tacrolimus & CYP3A5 Dosing Signal</h1>
+    <p class="subtitle">
+      Drop in a CYP3A5 diplotype, let ACHOO call the CPIC API, and surface a PGx-aware
+      tacrolimus recommendation payload for your CDS engine.
+    </p>
+
+    <div class="layout">
+
+      <!-- LEFT CARD: INPUT + CDS SUMMARY -->
+      <div class="card">
+
+        <label for="diplotype">CYP3A5 diplotype (star alleles)</label>
+        <select id="diplotype">
+          <option value="*1/*1">*1/*1 (Extensive Metabolizer/Expressor)</option>
+          <option value="*1/*3">*1/*3 (Intermediate Metabolizer/Expressor)</option>
+          <option value="*3/*3">*3/*3 (Poor Metabolizer/Non-Expressor)</option>
+        </select>
+
+        <div class="pill-row">
+          <span class="pill">Gene: CYP3A5</span>
+          <span class="pill">Drug: Tacrolimus</span>
+          <span class="pill pill-crit">Source: CPIC API /rpc/recommendation_lookup</span>
+        </div>
+
+        <!-- Phenotype badge -->
+        <div id="phenotypeBadge" class="phenotype-badge phenotype-red">
+          High metabolizer · CYP3A5 expresser
+        </div>
+
+        <button id="runBtn">Run ACHOO Tacrolimus CDS ▶</button>
+
+        <div id="statusLine" class="status-line">
+          Waiting for the provider to press play…
+        </div>
+
+        <!-- ACHOO CDS card -->
+        <div id="cdsCard" class="cds-card" style="display:none;">
+          <div id="cdsAlert" class="cds-alert"></div>
+
+          <div class="cds-field"><strong>Phenotype:</strong> <span id="cdsPhenotype"></span></div>
+          <div class="cds-field"><strong>Implication:</strong> <span id="cdsImplication"></span></div>
+          <div class="cds-field"><strong>Recommendation:</strong> <span id="cdsRecommendation"></span></div>
+          <div class="cds-field"><strong>Evidence Strength:</strong> <span id="cdsStrength"></span></div>
+          <div class="cds-field">
+            <strong>Guideline:</strong>
+            <a id="cdsGuideline" href="#" target="_blank"></a>
+          </div>
+        </div>
+
+        <div class="footer-note">
+          PGx-guided dosing does <strong>not</strong> replace tacrolimus therapeutic
+          drug monitoring. Tacrolimus blood levels are crucial for transplant
+          recipients to ensure effective immunosuppression while minimizing the
+          risk of toxicity and rejection. Typical trough targets are
+          <strong>5–15 ng/mL</strong> early post-transplant and
+          <strong>3–10 ng/mL</strong> during maintenance for kidney transplant
+          recipients.
+        </div>
+
+      </div>
+
+      <!-- RIGHT CARD: PAYLOAD VIEWER -->
+      <div class="card">
+        <div class="payload-header">
+          <h3>CPIC Recommendation Payload</h3>
+          <div class="payload-toggle">
+            <button id="viewAch" class="tab-btn active">ACHOO view</button>
+            <button id="viewRaw" class="tab-btn">Raw CPIC</button>
+          </div>
+        </div>
+        <pre id="resultBox">{ }</pre>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  const runBtn = document.getElementById("runBtn");
+  const resultBox = document.getElementById("resultBox");
+  const statusLine = document.getElementById("statusLine");
+  const diplotypeSelect = document.getElementById("diplotype");
+  const pheno = document.getElementById("phenotypeBadge");
+
+  const viewAchBtn = document.getElementById("viewAch");
+  const viewRawBtn = document.getElementById("viewRaw");
+
+  let lastRaw = null;   // full CPIC response from backend
+  let lastSlim = null;  // ACHOO-ready payload
+
+  // Update badge color/text based on diplotype
+  function updatePhenotype() {
+    const d = diplotypeSelect.value;
+
+    if (d === "*1/*1") {
+      pheno.className = "phenotype-badge phenotype-red";
+      pheno.textContent = "High metabolizer · CYP3A5 expresser";
+    } else if (d === "*1/*3") {
+      pheno.className = "phenotype-badge phenotype-yellow";
+      pheno.textContent = "Intermediate metabolizer · CYP3A5 expresser";
+    } else {
+      pheno.className = "phenotype-badge phenotype-green";
+      pheno.textContent = "Poor metabolizer · CYP3A5 non-expresser";
+    }
+  }
+
+  diplotypeSelect.addEventListener("change", updatePhenotype);
+  updatePhenotype();
+
+  // Build CDS summary card from a CPIC row/flat object
+  function renderCdsCard(source) {
+    if (!source) return;
+
+    // Support both "flat" response and nested cpic[0]
+    const phenotype =
+      source.phenotype ||
+      source.phenotypes?.CYP3A5 ||
+      "Unknown";
+
+    const implication =
+      source.implication ||
+      source.implications?.CYP3A5 ||
+      "Not provided";
+
+    const recommendation =
+      source.recommendation ||
+      source.drugrecommendation ||
+      "No recommendation text";
+
+    const strength = source.classification || "N/A";
+    const guideline = source.guideline || source.guidelinename || "CPIC Guideline";
+    const guidelineUrl = source.guidelineUrl || source.guidelineurl || "#";
+
+    let alertText = "";
+
+    if (phenotype.includes("Normal")) {
+      alertText = "⚠ CYP3A5 Expresser — Higher Tacrolimus Clearance Expected";
+    } else if (phenotype.includes("Intermediate")) {
+      alertText = "⚠ CYP3A5 Intermediate Expresser — Dose Increase Recommended";
+    } else {
+      alertText = "✔ CYP3A5 Non-Expresser — Standard Tacrolimus Dosing";
+    }
+
+    document.getElementById("cdsAlert").textContent = alertText;
+    document.getElementById("cdsPhenotype").textContent = phenotype;
+    document.getElementById("cdsImplication").textContent = implication;
+    document.getElementById("cdsRecommendation").textContent = recommendation;
+    document.getElementById("cdsStrength").textContent = strength;
+
+    const link = document.getElementById("cdsGuideline");
+    link.textContent = guideline;
+    link.href = guidelineUrl;
+
+    document.getElementById("cdsCard").style.display = "block";
+  }
+
+  // Toggle which payload we show
+  function showPayload(mode) {
+    if (!lastRaw) {
+      resultBox.textContent = "{ }";
+      return;
+    }
+
+    if (mode === "raw") {
+      resultBox.textContent = JSON.stringify(lastRaw, null, 2);
+      viewRawBtn.classList.add("active");
+      viewAchBtn.classList.remove("active");
+    } else {
+      resultBox.textContent = JSON.stringify(lastSlim || lastRaw, null, 2);
+      viewAchBtn.classList.add("active");
+      viewRawBtn.classList.remove("active");
+    }
+  }
+
+  viewAchBtn.addEventListener("click", () => showPayload("achoo"));
+  viewRawBtn.addEventListener("click", () => showPayload("raw"));
+
+  // Call backend, then populate UI + payloads
+  async function runCds() {
+    const diplotype = diplotypeSelect.value;
+
+    statusLine.textContent = "Calling ACHOO backend → CPIC API…";
+    statusLine.className = "status-line";
+
+    runBtn.disabled = true;
+
+    try {
+      const res = await fetch(`/api/tacrolimus-cds?diplotype=${encodeURIComponent(diplotype)}`);
+      const data = await res.json();
+
+      lastRaw = data;    // save raw response
+
+      if (!data.ok) {
+        statusLine.textContent = `CPIC call failed (status ${data.status}).`;
+        statusLine.className = "status-line status-bad";
+        lastSlim = data;
+        showPayload("achoo");
+        return;
+      } else {
+        statusLine.textContent = `CPIC call OK (status ${data.status}).`;
+        statusLine.className = "status-line status-ok";
+      }
+
+      // Figure out where the "row" lives (nested or flat)
+      let row = null;
+      if (Array.isArray(data.cpic) && data.cpic.length > 0) {
+        row = data.cpic[0];
+      } else {
+        row = data;
+      }
+
+      // Build a slim, ACHOO-ready payload
+      const slimPayload = {
+        ok: data.ok,
+        status: data.status,
+        gene: data.gene,
+        diplotype: data.diplotype,
+        phenotype:
+          row.phenotype ||
+          row.phenotypes?.CYP3A5 ||
+          "Unknown",
+        implication:
+          row.implication ||
+          row.implications?.CYP3A5 ||
+          "Not provided",
+        recommendation:
+          row.recommendation ||
+          row.drugrecommendation ||
+          "No recommendation text",
+        classification: row.classification || "N/A",
+        guideline: row.guideline || row.guidelinename || "CPIC Guideline",
+        guidelineUrl: row.guidelineUrl || row.guidelineurl || data.url
+      };
+
+      lastSlim = slimPayload;
+      renderCdsCard(row);
+      showPayload("achoo");   // default to ACHOO view
+
+    } catch (err) {
+      statusLine.textContent = "Error reaching ACHOO backend.";
+      statusLine.className = "status-line status-bad";
+      lastRaw = { error: String(err) };
+      lastSlim = lastRaw;
+      showPayload("achoo");
+    } finally {
+      runBtn.disabled = false;
+    }
+  }
+
+  runBtn.addEventListener("click", runCds);
+</script>
+
+</body>
+</html>
